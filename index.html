@@ -16,6 +16,8 @@ canvas.on{opacity:1}
 <canvas id="canvas" tabindex="0"></canvas><div id="sun"></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
 <script>
 const cv=document.getElementById('canvas'),pad=document.getElementById('pad'),sun=document.getElementById('sun');let R=1,Q=1,up=false,box;
+// the real rate of the screen, measured while the page still has nothing to draw: middle value of the last 40 refreshes, in seconds
+{let l=0;const d=[];requestAnimationFrame(function f(t){if(up)return;if(l&&t-l<60){d.push(t-l);if(d.length>40)d.shift();if(d.length>8)window.scr=[...d].sort((a,b)=>a-b)[d.length>>1]/1000}l=t;requestAnimationFrame(f)})}
 window.gameSize=()=>{box=cv.getBoundingClientRect();R=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2.2e6/(box.width*box.height)))*Q;const w=Math.round(box.width*R),h=Math.round(box.height*R);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;const s=getComputedStyle(pad);Module._webSize(w,h,R,parseFloat(s.paddingTop)*R||0,parseFloat(s.paddingBottom)*R||0)};
 window.webQuality=q=>{Q=q;gameSize()};
 window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();cv.focus()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
