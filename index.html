@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Run Späti Run</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#14100c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Späti Run">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+html,body{margin:0;height:100%;background:#14100c;overflow:hidden;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:100vw;height:100dvh;max-width:calc(100dvh*.62);touch-action:none;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .4s}
+canvas.on{opacity:1}
+#sun{position:fixed;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#ffb52e;animation:b .7s cubic-bezier(.3,0,.7,1) infinite alternate}
+@keyframes b{to{transform:translateY(-46px) scale(1.06)}}
+#no{position:fixed;inset:0;display:none;place-items:center;color:#ffe9c4;font:600 18px system-ui;text-align:center;padding:32px}
+#pad{position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden}
+</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas><div id="sun"></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
+<script>
+const cv=document.getElementById('canvas'),pad=document.getElementById('pad'),sun=document.getElementById('sun');let R=1,Q=1,up=false,box;
+window.gameSize=()=>{box=cv.getBoundingClientRect();R=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2.2e6/(box.width*box.height)))*Q;const w=Math.round(box.width*R),h=Math.round(box.height*R);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;const s=getComputedStyle(pad);Module._webSize(w,h,R,parseFloat(s.paddingTop)*R||0,parseFloat(s.paddingBottom)*R||0)};
+window.webQuality=q=>{Q=q;gameSize()};
+window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();cv.focus()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
+if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Run Späti Run',short_name:'Späti Run',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
+window.gameReady=()=>{cv.classList.add('on');sun.remove()};
+window.gameFail=()=>{sun.remove();document.getElementById('no').style.display='grid'};
+var Module={canvas:cv,onRuntimeInitialized(){up=true}};
+addEventListener('resize',()=>up&&gameSize());
+let id=null;const T=(k,e)=>Module._webTouch(k,(e.clientX-box.left)*R,(e.clientY-box.top)*R,e.timeStamp/1000);
+document.body.style.touchAction='none';
+addEventListener('pointerdown',e=>{if(!up||id!==null)return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}T(0,e);sound();e.preventDefault()},{passive:false});
+addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const c=e.getCoalescedEvents?e.getCoalescedEvents():[];if(c.length)for(const m of c)T(1,m);else T(1,e)});
+addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;T(2,e);sound()});
+addEventListener('pointercancel',e=>{if(e.pointerId!==id)return;id=null;T(3,e)});
+for(const n of['contextmenu','gesturestart','touchstart'])addEventListener(n,e=>e.preventDefault(),{passive:false});
+addEventListener('wheel',e=>{if(up)Module._webWheel((e.deltaMode?e.deltaY*24:e.deltaY)*R)},{passive:true});
+const K={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,ArrowUp:3,KeyW:3,Space:3,ArrowDown:4,KeyS:4,Enter:5};
+addEventListener('keydown',e=>{if(!up)return;if(e.code==='Escape'){Module._webBack();return}if(!e.metaKey&&!e.ctrlKey&&Module._webType(e.key==='Backspace'?8:e.key==='Enter'?13:e.key.length===1?e.key.charCodeAt(0):0)){e.preventDefault();return}const k=K[e.code];if(!k)return;e.preventDefault();if(!e.repeat){Module._webKey(k);sound()}});
+const vis=()=>{if(!up)return;const v=!document.hidden;Module._webVisible(v?1:0);if(ac)v?ac.resume():ac.suspend()};
+document.addEventListener('visibilitychange',vis);
+let ac=null,sp;function sound(){if(ac){if(ac.state!=='running'&&!document.hidden)ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A({latencyHint:'interactive'});sp=ac.createScriptProcessor(512,0,2);
+sp.onaudioprocess=e=>{const o=e.outputBuffer,n=o.length,p=Module._webAudio(n,ac.sampleRate)>>2,H=Module.HEAPF32,l=o.getChannelData(0),r=o.getChannelData(1);for(let i=0;i<n;i++){l[i]=H[p+2*i];r[i]=H[p+2*i+1]}};sp.connect(ac.destination);ac.resume()}
+</script><script src="game.js"></script></body></html>
